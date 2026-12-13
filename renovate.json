@@ -2,5 +2,42 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "Every non-major update merges itself (patch, minor, digest, pin) once its release is 3+ days old (this repo has no PR checks, so tests are ignored). Majors and breaking 0.x bumps are excluded by the next rules.",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "automerge": true,
+      "minimumReleaseAge": "3 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "ignoreTests": true
+    },
+    {
+      "description": "Majors never auto-merge. The needs-review label makes github-pr-notify (homelab-k8s) send a Pushover.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false,
+      "addLabels": [
+        "needs-review"
+      ]
+    },
+    {
+      "description": "Breaking changes: in 0.x versions a minor bump is breaking (semver), so treat it like a major.",
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "matchCurrentVersion": "/^v?0\\./",
+      "automerge": false,
+      "addLabels": [
+        "needs-review"
+      ]
+    }
   ]
 }
